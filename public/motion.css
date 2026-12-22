@@ -1,0 +1,41 @@
+/* Native dialog owns the focus boundary, inert background and Escape handling. */
+dialog[data-bui] {
+  --bui-enter: 200ms;
+  --bui-exit: 140ms;
+  --bui-ease: cubic-bezier(.2,.8,.2,1);
+  --bui-from: translateY(.75rem) scale(.98);
+  box-sizing: border-box;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overscroll-behavior: contain;
+  opacity: 0;
+  transform: var(--bui-from);
+  transition: opacity var(--bui-exit), transform var(--bui-exit) var(--bui-ease),
+              display var(--bui-exit) allow-discrete, overlay var(--bui-exit) allow-discrete;
+}
+dialog[data-bui="menu"] {
+  --bui-from: translateX(100%);
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(23rem, 92vw);
+  border-radius: 0;
+  padding-block: max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-bottom));
+}
+dialog[data-bui="menu"]:dir(rtl) { --bui-from: translateX(-100%); margin: 0 auto 0 0 }
+dialog[data-bui]::backdrop {
+  background: rgb(8 25 30 / .42);
+  opacity: 0;
+  transition: opacity var(--bui-exit,140ms), display var(--bui-exit,140ms) allow-discrete,
+              overlay var(--bui-exit,140ms) allow-discrete;
+}
+dialog[data-bui][open] { opacity: 1; transform: none; transition-duration: var(--bui-enter) }
+dialog[data-bui][open]::backdrop { opacity: 1; transition-duration: var(--bui-enter,200ms) }
+@starting-style {
+  dialog[data-bui][open] { opacity: 0; transform: var(--bui-from) }
+  dialog[data-bui][open]::backdrop { opacity: 0 }
+}
+html:has(dialog[data-bui]:modal) { overflow: hidden }
+@media (prefers-reduced-motion: reduce) {
+  dialog[data-bui], dialog[data-bui]::backdrop { transition: none !important }
+}

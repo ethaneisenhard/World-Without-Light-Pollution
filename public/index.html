@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="/appearance.js"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- metadata -->
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/motion.css">
+<link rel="stylesheet" href="/dropdowns.css">
+<script defer src="/dropdowns.js"></script>
+<body>
+<header><b><a href="/"><img src="/favicon.svg" width="40" height="40" alt="">World Without Light Pollution</a></b>
+<nav aria-label="Primary"><div class="nav-links"><!-- links --></div><label class="appearance"><span>Appearance</span> <select aria-label="Appearance" data-appearance><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<button id="open" class="nav-toggle" type="button" aria-label="Menu"><span>Menu</span><svg><path d="M2 6h16M2 13h16"/></svg></button></nav></header>
+<!-- content -->
+<footer><!-- footer --></footer>
+<dialog id="menu" data-bui="menu" aria-label="Menu">
+<form method="dialog"><button autofocus>Close menu</button></form>
+<nav><!-- drawer --></nav>
+</dialog>
+<script type="module" src="/menu.js"></script>
+</body></html>

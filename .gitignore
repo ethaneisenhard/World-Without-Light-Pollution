@@ -1,16 +1,10 @@
 node_modules/
+*.sqlite*
 .wrangler/
-.data/
-.scratch/
-.grok/
-.cache/
+.worker-build/
+.env*
+.dev.vars*
 .DS_Store
-
-# Local secrets
-.env
-.env.*
-!.env.example
-!.dev.vars.example
-
-.dev.vars
-*.tsbuildinfo
+blender/maps/
+blender/maps_*/
+blender/render-*.png
