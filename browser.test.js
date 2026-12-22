@@ -184,8 +184,16 @@ try {
   for (const theme of ['Dark', 'Light']) {
     await appearance(theme)
     const card = page.locator('.card').first()
+    const rest = await card.evaluate((e) => {
+      const s = getComputedStyle(e)
+      return { bg: s.backgroundColor, border: parseFloat(s.borderTopWidth) }
+    })
+    assert.ok(rest.border >= 1, 'Cards must have a visible border')
+    assert.notEqual(rest.bg, 'rgba(0, 0, 0, 0)', 'Cards must have a framed background surface')
+    assert.equal(await card.locator('svg.hi').count(), 1)
+    assert.ok(!(await page.content()).includes('↗'), 'Use Heroicons SVGs instead of raw ↗ glyphs')
     await card.hover()
-    assert.equal(await card.evaluate((e) => getComputedStyle(e).backgroundColor), 'rgba(0, 0, 0, 0)')
+    assert.equal(await card.evaluate((e) => getComputedStyle(e).backgroundColor), rest.bg)
   }
   await page.goto(base + '/lumens?scene=phone')
   await waitScene('phone')

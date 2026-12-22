@@ -207,35 +207,51 @@ button[aria-pressed='true'] {
   color: var(--paper);
   height: 40px;
 }
+.hi {
+  width: 1.05em;
+  height: 1.05em;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
 .card {
   padding: 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.72rem;
+  gap: 0;
   text-align: left;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--color-paper-raised);
   color: var(--color-ink);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.14);
   font:
     normal 1.18rem/1.18 Georgia,
     serif;
   letter-spacing: -0.025em;
-  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
 }
 .card-media {
   position: relative;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 0;
   aspect-ratio: 16/9;
   background: #0b1424;
-  border: 1px solid var(--color-line);
-  box-shadow: 0 2px 10px rgb(0 0 0 / 0.14);
-  transition:
-    border-color 220ms ease,
-    box-shadow 220ms ease,
-    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
 }
 .card img {
   display: block;
@@ -248,40 +264,55 @@ button[aria-pressed='true'] {
     transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1),
     filter 260ms ease;
 }
-.card-meta {
+.card-body {
   display: flex;
   flex-direction: column;
-  gap: 0.22rem;
-  padding-inline: 2px;
+  gap: 0.42rem;
+  padding: 0.95rem 1.05rem 1.1rem;
+  flex: 1;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 .card-title {
   color: var(--color-ink);
   transition: color 180ms ease;
 }
-.card-sub {
-  font:
-    500 0.71rem/1.3 ui-monospace,
-    Menlo,
-    monospace;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.card-arrow {
+  width: 18px;
+  height: 18px;
   color: var(--muted);
+  transition:
+    transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 180ms ease;
 }
-.card[aria-current='true'] .card-media {
+.card-desc {
+  font:
+    400 0.86rem/1.45 system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card[aria-current='true'] {
   border-color: var(--color-accent);
   box-shadow:
     0 0 0 2px var(--color-accent),
     0 10px 26px rgb(0 0 0 / 0.28);
 }
 .card:is(:hover, :focus-visible) {
-  background: transparent;
+  background: var(--color-paper-raised);
   color: var(--color-ink);
   text-decoration: none;
-  transform: translateY(-3px);
-}
-.card:is(:hover, :focus-visible) .card-media {
   border-color: var(--color-accent);
-  box-shadow: 0 12px 28px rgb(0 0 0 / 0.3);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.28);
+  transform: translateY(-3px);
 }
 .card:is(:hover, :focus-visible) img {
   transform: scale(1.045);
@@ -290,14 +321,19 @@ button[aria-pressed='true'] {
 .card:is(:hover, :focus-visible) .card-title {
   color: var(--color-accent);
 }
+.card:is(:hover, :focus-visible) .card-arrow {
+  color: var(--color-accent);
+  transform: translate(2px, -2px);
+}
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .card-media,
-  .card img {
+  .card img,
+  .card-arrow {
     transition: none;
   }
   .card:is(:hover, :focus-visible),
-  .card:is(:hover, :focus-visible) img {
+  .card:is(:hover, :focus-visible) img,
+  .card:is(:hover, :focus-visible) .card-arrow {
     transform: none;
   }
 }
@@ -1110,11 +1146,22 @@ canvas {
   .nl-lab__key-grid {
     grid-template-columns: 1fr;
   }
+  .card-body {
+    padding: 0.72rem 0.78rem 0.85rem;
+    gap: 0.3rem;
+  }
   .card-title {
-    font-size: 1.14rem;
+    font-size: 1.06rem;
+  }
+  .card-arrow {
+    width: 15px;
+    height: 15px;
+  }
+  .card-desc {
+    font-size: 0.76rem;
   }
   #catalog {
-    gap: 1.55rem 0.85rem;
+    gap: 1rem 0.85rem;
   }
   footer {
     font-size: 0.78rem;

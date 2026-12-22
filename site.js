@@ -46,10 +46,15 @@ const pages = new Map([
     ],
   ],
 ])
+const ICON_ARROW_UP_RIGHT =
+  '<svg class="hi card-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5L19.5 4.5M19.5 4.5L8.25 4.5M19.5 4.5V15.75"/></svg>'
+const ICON_ARROW_RIGHT =
+  '<svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 4.5L21 12M21 12L13.5 19.5M21 12H3"/></svg>'
+
 const missing = [
   'Page not found',
   'This page is missing.',
-  '<div class="lost" aria-hidden="true">404</div><p>We couldn’t find that page. Return to the simulator to explore the lighting labs.</p><a class="return" href="/">Explore the night sky →</a>',
+  `<div class="lost" aria-hidden="true">404</div><p>We couldn’t find that page. Return to the simulator to explore the lighting labs.</p><a class="return inline-link" href="/">Explore the night sky ${ICON_ARROW_RIGHT}</a>`,
 ]
 
 export function discovery(path, origin) {
@@ -83,7 +88,7 @@ const footer =
   SITE_FOOTER_GROUPS.map(
     (group) => `<nav aria-label="${group.title}"><b>${group.title}</b>${links(group.items)}</nav>`,
   ).join('') +
-  `<div class="utility"><span>© ${name}</span>${links(legal)}<a href="/.well-known/browserui">Agent access ↗</a></div>`
+  `<div class="utility"><span>© ${name}</span>${links(legal)}<a class="inline-link" href="/.well-known/browserui">Agent access ${ICON_ARROW_UP_RIGHT}</a></div>`
 
 function prose(text) {
   return marked.parse(text).replace(/<(h[23])>(.*?)<\/\1>/g, (_, tag, inner) => {
@@ -130,7 +135,7 @@ function home(title, description) {
   const cards = items
     .map(
       (i) =>
-        `<a class="card" href="${i.url}"><span class="card-media"><img loading="lazy" src="${i.thumbnail}" width="960" height="540" alt=""></span><span class="card-title">${i.name} ↗</span></a>`,
+        `<a class="card" href="${i.url}"><span class="card-media"><img loading="lazy" src="${i.thumbnail}" width="960" height="540" alt=""></span><span class="card-body"><span class="card-head"><span class="card-title">${escape(i.name)}</span>${ICON_ARROW_UP_RIGHT}</span><span class="card-desc">${escape(i.description)}</span></span></a>`,
     )
     .join('')
   return `<section class="hero"><div id="night" data-stage-state="loading"><div class="stage-loader"><span class="stage-spinner" aria-hidden="true"></span><span>Loading night sky…</span></div></div>

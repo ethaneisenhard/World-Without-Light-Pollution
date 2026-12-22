@@ -22,3 +22,8 @@ Before launch, replace the sample text in site.js with reviewed policies coverin
 Every new app and migration needs a branded favicon on all HTML pages, including sign-in and errors, and a 1200 × 630 PNG or JPEG share image on public canonical pages. Reuse the app's logo, colors and name. Preserve existing custom artwork during migration. The starter generates public/favicon.svg, favicon-32.png, apple-touch-icon.png and og.png. Update them together when rebranding. Check absolute og:image and twitter:image URLs against APP_ORIGIN, image descriptions, summary_large_image, anonymous access, image content types and dimensions. Keep private request data out of previews.
 
 Keep /dropdowns.css and the deferred /dropdowns.js on shared layouts. BrowserUI enhances single selects automatically. Use data-native to opt out. Test the visible Appearance combobox and listbox on desktop and mobile.
+
+## Icons and cards
+Always use Heroicons (`@browserui/icons`, 24px outline SVG paths with `stroke="currentColor"`) for UI chrome such as arrows (`arrow-up-right`, `arrow-right`), menus (`bars-3`), theme pickers (`computer-desktop`, `sun`, `moon`), and status icons. Never use raw Unicode symbols (`↗`, `→`, `☰`, `✓`) for UI icons.
+
+Cards must never be borderless or frameless. Every card container must render a distinct bordered surface (`border: 1px solid var(--color-line)`, raised background `var(--color-paper-raised)`, rounded corners, and padded internal body) in both Light and Dark themes.
