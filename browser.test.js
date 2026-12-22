@@ -227,8 +227,13 @@ try {
     }
     assert.notEqual(await pixel(), before)
     await page.locator('.nl-lab__preset').first().click()
-    await frame.press('ArrowRight')
-    await frame.press('+')
+    assert.deepEqual(
+      await frame.evaluate((c) => {
+        const s = getComputedStyle(c)
+        return { pointerEvents: s.pointerEvents, touchAction: s.touchAction }
+      }),
+      { pointerEvents: 'none', touchAction: 'auto' },
+    )
     await page.locator('.nl-lab__mark-btn').first().click()
     assert.ok(await page.locator('.nl-lab__tip').first().isVisible())
     console.log('Rendered and controlled', id)

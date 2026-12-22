@@ -248,11 +248,6 @@ function mount(host) {
     markLive[m.id] = live
   })
   sceneWrap.appendChild(marksLayer)
-  if (!compact) {
-    const hint = document.createElement('small')
-    hint.textContent = 'Drag or use arrow keys to look around. Press + or − to zoom and Home to reset.'
-    sceneWrap.append(hint)
-  }
   function closeMarks() {
     marksLayer.querySelectorAll('.nl-lab__mark.is-open').forEach(function (n) {
       n.classList.remove('is-open')

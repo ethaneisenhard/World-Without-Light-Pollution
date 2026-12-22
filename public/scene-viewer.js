@@ -334,11 +334,8 @@ export function viewer(frame, hero = false) {
   const canvas = document.createElement('canvas')
   canvas.className = 'stage-canvas'
   const ctx = canvas.getContext('2d', { alpha: false })
-  canvas.tabIndex = 0
-  canvas.setAttribute(
-    'aria-label',
-    '3D night scene. Drag or press arrow keys to orbit, plus and minus to zoom, Home to reset.',
-  )
+  canvas.setAttribute('role', 'img')
+  canvas.setAttribute('aria-label', 'Live 3D night lighting scene')
   const loader = document.createElement('div')
   loader.className = 'stage-loader'
   loader.setAttribute('role', 'status')
@@ -353,7 +350,6 @@ export function viewer(frame, hero = false) {
     state,
     active,
     pending,
-    controls,
     camera,
     raf
   function draw() {
@@ -418,57 +414,17 @@ export function viewer(frame, hero = false) {
     pending = null
     active = loaded
     camera = active.camera.clone()
-    controls = new T.OrbitControls(camera, canvas)
-    controls.enablePan = false
-    controls.rotateSpeed = 0.24
-    controls.target.fromArray(camera.userData.focus)
     if (hero) {
       camera.position.set(-1.05, 6.75, 7.2)
-      controls.target.set(-1.1, 6.85, -5.2)
+      camera.lookAt(-1.1, 6.85, -5.2)
       camera.fov = 49
+    } else if (Array.isArray(camera.userData.focus)) {
+      camera.lookAt(...camera.userData.focus)
     }
     if (frame.clientWidth && frame.clientHeight) {
       camera.aspect = frame.clientWidth / frame.clientHeight
     }
     camera.updateProjectionMatrix()
-    controls.update()
-    const a = controls.getAzimuthalAngle(),
-      p = controls.getPolarAngle(),
-      d = controls.getDistance()
-    controls.minAzimuthAngle = a - 0.51
-    controls.maxAzimuthAngle = a + 0.51
-    controls.minPolarAngle = p - 0.37
-    controls.maxPolarAngle = p + 0.31
-    controls.minDistance = 0.57 * d
-    controls.maxDistance = 1.31 * d
-    // Keep unmodified wheel gestures available to the article.
-    controls.enableZoom = false
-    canvas.onwheel = (e) => {
-      if (!e.ctrlKey && !e.metaKey) return
-      e.preventDefault()
-      if (e.deltaY < 0) controls.dollyIn(0.94)
-      else controls.dollyOut(0.94)
-      controls.update()
-    }
-    controls.saveState()
-    controls.addEventListener('change', draw)
-    canvas.onkeydown = (e) => {
-      const actions = {
-        ArrowLeft: () => controls.rotateLeft(0.055),
-        ArrowRight: () => controls.rotateLeft(-0.055),
-        ArrowUp: () => controls.rotateUp(0.055),
-        ArrowDown: () => controls.rotateUp(-0.055),
-        '+': () => controls.dollyIn(0.9),
-        '=': () => controls.dollyIn(0.9),
-        '-': () => controls.dollyOut(0.9),
-        Home: () => controls.reset(),
-      }
-      if (Object.hasOwn(actions, e.key)) {
-        e.preventDefault()
-        actions[e.key]()
-        controls.update()
-      }
-    }
     draw()
   }
   const observer = new IntersectionObserver(
@@ -488,7 +444,6 @@ export function viewer(frame, hero = false) {
         sceneId = id
         active = null
         pending = null
-        controls?.dispose()
         if (!hero) poster.src = '/textures/thumb-' + id + '.jpg'
         frame.dataset.stageState = 'loading'
         delete canvas.dataset.scene
@@ -500,7 +455,6 @@ export function viewer(frame, hero = false) {
       pending = null
       observer.disconnect()
       resize.disconnect()
-      controls?.dispose()
       stages.delete(stage)
       cancelAnimationFrame(raf)
     },

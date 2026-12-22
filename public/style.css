@@ -793,13 +793,8 @@ li {
   background: #070e1f;
 }
 canvas {
-  cursor: grab;
-}
-canvas:active {
-  cursor: grabbing;
-}
-canvas:focus-visible {
-  outline-offset: -4px;
+  pointer-events: none;
+  touch-action: auto;
 }
 .nl-lab__panel {
   container-type: inline-size;
