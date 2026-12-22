@@ -404,17 +404,45 @@ dialog h2 {
   padding: 1rem;
 }
 header {
-  padding-inline: max(3vw, (100vw - 1490px)/2);
-  gap: 1.4rem;
+  gap: 1.2rem;
+}
+body:has(.hero) header {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 10;
+  background: transparent;
+  border-bottom: 0;
+  color: #eef6ee;
+}
+body:has(.hero) header .nav-links a {
+  color: #eef6ee;
+}
+body:has(.hero) header .bui-select,
+body:has(.hero) header select[data-appearance] {
+  background: rgb(7 18 38 / 0.56);
+  color: #eef6ee;
+  border-color: rgb(255 255 255 / 0.28);
+  backdrop-filter: blur(8px);
+}
+body:has(.hero) header .bui-select:is(:hover, :focus-visible, [aria-expanded='true']) {
+  background: rgb(16 36 58 / 0.82);
+  color: #eef6ee;
+  border-color: #bce7c4;
+}
+body:has(.hero) #open {
+  background: rgb(255 249 232 / 0.94);
+  color: #132b22;
+  border-color: transparent;
 }
 header b a {
-  font-size: clamp(1.2rem, 1.74vw, 1.78rem);
+  font-size: clamp(1.14rem, 1.55vw, 1.65rem);
 }
 header .nav-links {
-  gap: clamp(0.72rem, 1.27vw, 1.5rem);
+  gap: clamp(0.68rem, 1.15vw, 1.35rem);
 }
 header .nav-links a {
-  font-size: clamp(0.8rem, 1.06vw, 0.94rem);
+  font-size: clamp(0.8rem, 1.02vw, 0.92rem);
 }
 header nav {
   gap: 1rem;
@@ -486,8 +514,8 @@ li {
   color: #fffdf2;
   display: flex;
   align-items: center;
-  min-height: clamp(540px, 48vw, 765px);
-  padding: 4.6rem var(--pad) 6rem;
+  min-height: clamp(600px, 52vw, 820px);
+  padding: 8.2rem var(--pad) 6rem;
 }
 #night,
 .hero:after,
@@ -545,7 +573,7 @@ li {
 }
 #night .stage-loader {
   left: auto;
-  top: 1.5rem;
+  top: 5.5rem;
   right: var(--pad);
   transform: none;
 }
@@ -584,6 +612,7 @@ li {
   pointer-events: none;
   z-index: -1;
   background:
+    linear-gradient(180deg, #050c19f0 0%, #050c19b8 11%, #050c1944 23%, transparent 36%),
     linear-gradient(90deg, #030c1deb, #030b1b9e 42%, #0310220a 80%),
     linear-gradient(0deg, #03081785, transparent 20%);
 }
@@ -1118,15 +1147,17 @@ canvas {
     padding: 0;
   }
   .hero {
-    min-height: 575px;
-    padding-top: 4rem;
+    min-height: 610px;
+    padding-top: 6.8rem;
     padding-bottom: 7rem;
   }
   .intro {
     width: 100%;
   }
   .hero:after {
-    background: #050f2394;
+    background:
+      linear-gradient(180deg, #050c19f2 0%, #050c19b8 13%, #050c1955 26%, transparent 40%),
+      linear-gradient(0deg, #050f2394, #050f2394);
   }
   .hero .actions {
     gap: 0.48rem;
