@@ -5,6 +5,7 @@ import {cachedCatalog,sqlStore} from './lib/cloudflare/index.js'
 import {checkout,OrderError} from './lib/commerce/index.js'
 import {discovery,documentPage,isPage,markdown} from './site.js'
 import {name,items} from './catalog.js'
+import {createTelemetry} from './lib/telemetry.js'
 
 const json = value => Response.json(value)
 const text = (value,type='text/plain')=>new Response(value,{headers:{'Content-Type':type+'; charset=utf-8'}})
@@ -13,12 +14,12 @@ const manifest={name,docs:'/llms.txt',api:'/openapi.json',mcp:'/mcp',catalog:'/a
 const resources={'/api/catalog':'Night sky scenarios','/api/view':'JSON-render catalog','/health':'Health check'}
 const openapi={openapi:'3.1.0',info:{title:name,version:'1.0.0'},paths:Object.fromEntries(
   Object.entries(resources).map(([path,summary])=>[path,{get:{summary,responses:{200:{description:summary}}}}]))}
-const assetPaths=new Set(['favicon.svg','favicon-32.png','apple-touch-icon.png','og.png','index.html','style.css','preferences.js','menu.js','appearance.js','dropdowns.js','dropdowns.css','scene-viewer.js','lumen-lab-3d.js','worlds.js','county-letter.js','motion.css'])
+const assetPaths=new Set(['favicon.svg','favicon-32.png','apple-touch-icon.png','og.png','index.html','style.css','preferences.js','menu.js','appearance.js','dropdowns.js','dropdowns.css','scene-viewer.js','lumen-lab-3d.js','worlds.js','county-letter.js','motion.css','analytics.js'])
 const media=/^\/(?:models\/[\w-]+\.glb|textures\/[\w-]+\.(?:png|jpe?g|webp)|vendor\/(?:[\w-]+\/)*[\w.-]+\.m?js)$/
 export function mime(file){
   return {glb:'model/gltf-binary',webp:'image/webp',jpg:'image/jpeg',jpeg:'image/jpeg',svg:'image/svg+xml',png:'image/png',html:'text/html',js:'text/javascript',mjs:'text/javascript',json:'application/json',css:'text/css'}[file.split('.').pop()]
 }
-export function application(env,asset) {
+export function application(env,asset,fetchImpl=globalThis.fetch) {
   const {APP_ORIGIN:origin,DB:db}=env
   if(!origin || new URL(origin).origin!==origin) throw Error('Set APP_ORIGIN to the canonical origin without a trailing slash')
   const jobs=tasks(sqlStore(db))
@@ -28,6 +29,8 @@ export function application(env,asset) {
     key:env.STRIPE_SECRET_KEY,webhookSecret:env.STRIPE_WEBHOOK_SECRET,
     perOrder:Number(env.ORDER_CAP_CENTS),daily:Number(env.DAILY_CAP_CENTS)}) : null
   const limit=limiter({limit:120})
+  const telemetryLimit=limiter({limit:90})
+  const telemetry=createTelemetry(env,fetchImpl)
   const catalog=()=>cachedCatalog(env.CATALOG,'catalog:'+name+':v3',()=>items)
 
   async function run({owner,id}) {
@@ -54,11 +57,17 @@ export function application(env,asset) {
       return status(id)
     }}:{})}
   }
-  async function handle(req,ip) {
+  async function handle(req,ip,waitUntil) {
     guardRequest(req,origin)
     const {pathname:p,searchParams:q}=new URL(req.url)
     const get=req.method==='GET'||req.method==='HEAD'
     const post=req.method==='POST'
+    if (post && p==='/api/telemetry') {
+      telemetryLimit(ip)
+      const data=await jsonBody(req)
+      const result=telemetry.ingestClientBatch(data,req,ip,waitUntil)
+      return json({ok:true,...result})
+    }
     if(!get || !(media.test(p) || assetPaths.has(p.slice(1)))) limit(ip)
     if (get && p==='/health') return json({ok:true})
     if (get && p==='/.well-known/browserui') return json(manifest)
@@ -132,9 +141,9 @@ export function application(env,asset) {
       return documentPage(p,origin,asset)
     throw new HttpError(404,'Not found')
   }
-  return {run,async fetch(req,ip='local'){
+  return {run,async fetch(req,ip='local',waitUntil){
     try {
-      const response=protect(await handle(req,ip))
+      const response=protect(await handle(req,ip,waitUntil))
       if(!isPage(new URL(req.url).pathname) || response.status!==200 || !origin.startsWith('https://') || !response.headers.get('content-type')?.startsWith('text/html'))
         response.headers.set('X-Robots-Tag','noindex')
       return req.method==='HEAD'?new Response(null,{headers:response.headers,status:response.status}):response
